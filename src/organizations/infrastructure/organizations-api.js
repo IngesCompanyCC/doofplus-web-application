@@ -117,15 +117,6 @@ export class OrganizationsApi extends BaseApi {
     }
 
     /**
-     * Creates an administrative activity resource.
-     * @param {Object} resource - Resource built by the AdministrativeActivityAssembler.
-     * @returns {Promise<import('axios').AxiosResponse<Object>>} HTTP response with the saved resource.
-     */
-    createAdministrativeActivity(resource) {
-        return this.#administrativeActivitiesEndpoint.create(resource);
-    }
-
-    /**
      * Creates a contact inquiry resource.
      * @param {Object} resource - Resource built by the ContactInquiryAssembler.
      * @returns {Promise<import('axios').AxiosResponse<Object>>} HTTP response with the saved resource.

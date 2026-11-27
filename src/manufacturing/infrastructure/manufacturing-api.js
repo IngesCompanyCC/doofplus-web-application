@@ -109,7 +109,7 @@ export class ManufacturingApi extends BaseApi {
      * @returns {Promise<import('axios').AxiosResponse<Object>>} HTTP response with the released batch.
      */
     releaseBatch(batchId, releasedBy) {
-        return this.http.post(`${productionBatchesEndpointPath}/${batchId}/release`, {releasedBy});
+        return this.http.post(`${productionBatchesEndpointPath}/${batchId}/distribution-releases`, {releasedBy});
     }
 
     /**
@@ -136,6 +136,6 @@ export class ManufacturingApi extends BaseApi {
      * @returns {Promise<import('axios').AxiosResponse<Object>>} HTTP response with the inspected lot.
      */
     inspectMaterialLot(lotId, resource) {
-        return this.http.put(`${materialLotsEndpointPath}/${lotId}/inspection`, resource);
+        return this.http.post(`${materialLotsEndpointPath}/${lotId}/inspections`, resource);
     }
 }

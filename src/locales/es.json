@@ -259,7 +259,8 @@
       "approved": "Aprobada",
       "in-progress": "En curso",
       "on-hold": "En espera",
-      "completed": "Completada"
+      "completed": "Completada",
+      "rejected": "Rechazada"
     },
     "operation-status": {
       "complete": "Completa",
@@ -382,7 +383,16 @@
       "planned-quantity": "Cantidad planificada",
       "approved": "Aprobada",
       "planned-execution": "Ejecución planificada",
-      "not-found": "Ninguna orden coincide con ese código."
+      "not-found": "Ninguna orden coincide con ese código.",
+      "reject": "Rechazar",
+      "actions": "Acciones",
+      "reject-title": "Rechazar la orden {code}",
+      "reject-text": "Una orden rechazada no se fabrica y no se puede volver a planificar. Escribe por qué se rechaza.",
+      "rejection-reason": "Motivo del rechazo",
+      "reject-confirm": "Rechazar orden",
+      "reject-done": "Orden {code} rechazada",
+      "reject-error": "No se pudo rechazar la orden. Inténtalo de nuevo.",
+      "rejected-alert": "Esta orden fue rechazada: {reason}"
     },
     "receipt": {
       "title": "Recepción de materias primas",

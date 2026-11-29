@@ -62,7 +62,7 @@ const useQualityStore = defineStore('quality', () => {
     const openActions = computed(() => capaActions.value.filter(item => item.status !== 'complete'));
 
     /**
-     * Loads a collection of the fake API into a state array.
+     * Loads a collection from the API into a state array.
      * @param {Promise<import('axios').AxiosResponse>} request - Request that returns the collection.
      * @param {Object} assembler - Assembler that maps the response to entities.
      * @param {import('vue').Ref<Array>} target - State that stores the entities.

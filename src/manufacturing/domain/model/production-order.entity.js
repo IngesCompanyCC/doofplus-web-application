@@ -13,11 +13,12 @@ export class ProductionOrder {
      * @param {string} params.batchCode - Code of the batch produced by the order.
      * @param {number} params.plannedQuantity - Planned quantity in units.
      * @param {string} params.line - Manufacturing line.
-     * @param {string} params.status - Status of the order (planned, approved, in-progress, on-hold or completed).
+     * @param {string} params.status - Status of the order (planned, approved, in-progress, on-hold, completed or rejected).
      * @param {string} params.plannedStart - Planned start (ISO 8601).
      * @param {string} params.plannedEnd - Planned end (ISO 8601).
+     * @param {string} params.rejectionReason - Why the order was rejected; empty unless its status is rejected.
      */
-    constructor({id = 0, code = '', productCode = '', formulaId = 0, batchCode = '', plannedQuantity = 0, line = '', status = '', plannedStart = '', plannedEnd = ''}) {
+    constructor({id = 0, code = '', productCode = '', formulaId = 0, batchCode = '', plannedQuantity = 0, line = '', status = '', plannedStart = '', plannedEnd = '', rejectionReason = ''}) {
         this.id = id;
         this.code = code;
         this.productCode = productCode;
@@ -28,5 +29,6 @@ export class ProductionOrder {
         this.status = status;
         this.plannedStart = plannedStart;
         this.plannedEnd = plannedEnd;
+        this.rejectionReason = rejectionReason;
     }
 }

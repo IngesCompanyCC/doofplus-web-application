@@ -23,7 +23,8 @@ export class ProductionOrderAssembler {
             line: resource.line ?? '',
             status: EnumValue.toView(resource.status),
             plannedStart: resource.plannedStart ?? '',
-            plannedEnd: resource.plannedEnd ?? ''
+            plannedEnd: resource.plannedEnd ?? '',
+            rejectionReason: resource.rejectionReason ?? ''
         });
     }
 

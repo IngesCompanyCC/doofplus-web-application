@@ -1,8 +1,10 @@
 <script setup>
+import {ref} from "vue";
 import {useI18n} from "vue-i18n";
 import PageHeader from "../../../../shared/presentation/components/page-header.vue";
 import {formatDateTime, formatNumber} from "../../../../shared/presentation/format.js";
 import useManufacturingStore from "../../../application/manufacturing.store.js";
+import RejectOrderDialog from "../../components/reject-order-dialog.vue";
 
 /**
  * Production orders issued against approved master formulas.
@@ -15,7 +17,21 @@ const store = useManufacturingStore();
  * @param {string} status - Order status.
  * @returns {string} Chip class.
  */
-const toneOf = (status) => status === 'on-hold' ? 'chip-danger' : status === 'planned' ? 'chip-neutral' : 'chip-success';
+const toneOf = (status) => ['on-hold', 'rejected'].includes(status) ? 'chip-danger' : status === 'planned' ? 'chip-neutral' : 'chip-success';
+
+/** Whether the dialog to reject an order is open. */
+const rejecting = ref(false);
+/** Planned order chosen to reject. */
+const selected = ref(null);
+
+/**
+ * Opens the dialog to reject a planned order.
+ * @param {Object} order - Production order.
+ */
+const reject = (order) => {
+  selected.value = order;
+  rejecting.value = true;
+};
 </script>
 
 <template>
@@ -53,9 +69,18 @@ const toneOf = (status) => status === 'on-hold' ? 'chip-danger' : status === 'pl
               <span class="chip chip-dot" :class="toneOf(data.status)">{{ t(`manufacturing.order-status.${data.status}`) }}</span>
             </template>
           </pv-column>
+          <pv-column :header="t('manufacturing.orders.actions')">
+            <template #body="{ data }">
+              <pv-button v-if="data.status === 'planned'" :label="t('manufacturing.orders.reject')" icon="pi pi-ban"
+                         severity="danger" text size="small" :aria-label="`${t('manufacturing.orders.reject')} ${data.code}`"
+                         @click="reject(data)"/>
+            </template>
+          </pv-column>
         </pv-data-table>
       </template>
     </pv-card>
+
+    <reject-order-dialog v-model:visible="rejecting" :order="selected"/>
   </section>
 </template>
 

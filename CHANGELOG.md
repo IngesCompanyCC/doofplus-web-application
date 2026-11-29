@@ -6,6 +6,10 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-11-29
+### Fixed
+- README: la sección Demo access vuelve a listar las cuentas de prueba de cada entorno (QA/QC, Producción y Administración), con su contraseña y su código de dos pasos.
+
 ## [3.0.0] - 2026-11-29
 ### Added
 - Manufacturing: el jefe de producción rechaza una orden planificada con su motivo (US57), desde la lista o el detalle de la orden; el detalle muestra el motivo de una orden rechazada.

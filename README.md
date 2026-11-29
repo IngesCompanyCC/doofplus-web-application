@@ -27,7 +27,18 @@ npm run dev
 
 ## 🔐 Demo access
 
-Create an organization in `/register` or ask the team for a demo account.
+Open https://ingescompanycc-frontend.web.app/sign-in, choose the environment and sign in with its demo account. The three accounts belong to the organization *Laboratorios Andinos* and use the same password and two-factor code.
+
+| Environment | Role | Email |
+|-------------|------|-------|
+| QA/QC | María México · QA Specialist | `maria.mexico@andinos.com.pe` |
+| Production | Alberto Valle · Production Supervisor | `alberto.valle@andinos.com.pe` |
+| Administration | Carlos Medina · Laboratory Administrator | `carlos.medina@andinos.com.pe` |
+
+- **Password:** `DoofPlus2026!`
+- **Two-factor code:** `482106`
+
+To try it with a new laboratory, create an organization in `/register`.
 
 ## 🧩 Bounded contexts and routes
 

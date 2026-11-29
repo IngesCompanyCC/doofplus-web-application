@@ -1,9 +1,10 @@
 <script setup>
-import {computed} from "vue";
+import {computed, ref} from "vue";
 import {useI18n} from "vue-i18n";
 import PageHeader from "../../../../shared/presentation/components/page-header.vue";
 import {formatDate, formatDateTime, formatNumber, formatTime} from "../../../../shared/presentation/format.js";
 import useManufacturingStore from "../../../application/manufacturing.store.js";
+import RejectOrderDialog from "../../components/reject-order-dialog.vue";
 
 /**
  * Production order: manufacturing execution against the effective master formula and the order context.
@@ -39,7 +40,10 @@ const toneOf = (status) => ({ complete: 'chip-success', 'on-hold': 'chip-danger'
  * @param {string} status - Order status.
  * @returns {string} Chip class.
  */
-const orderToneOf = (status) => status === 'on-hold' ? 'chip-danger' : status === 'planned' ? 'chip-neutral' : 'chip-success';
+const orderToneOf = (status) => ['on-hold', 'rejected'].includes(status) ? 'chip-danger' : status === 'planned' ? 'chip-neutral' : 'chip-success';
+
+/** Whether the dialog to reject the order is open. Only a planned order can be rejected. */
+const rejecting = ref(false);
 
 /** Records progress on the next operation of the order. */
 const recordOperation = () => {
@@ -53,8 +57,17 @@ const recordOperation = () => {
       <page-header :breadcrumb="[t('shell.workspace'), t('environments.production.short'), t('nav.production-orders'), order.code]"
                    :title="`${t('manufacturing.orders.order-title')} ${order.code}`"
                    :subtitle="`${product?.name ?? ''} (${order.productCode}) · MFR-${order.productCode} ${formula?.version ?? ''} · ${order.batchCode}`">
-        <pv-button :label="t('manufacturing.orders.record')" :disabled="!!heldOperation" @click="recordOperation"/>
+        <pv-button v-if="order.status === 'planned'" :label="t('manufacturing.orders.reject')" icon="pi pi-ban"
+                   severity="danger" outlined @click="rejecting = true"/>
+        <pv-button v-if="order.status !== 'rejected'" :label="t('manufacturing.orders.record')" :disabled="!!heldOperation" @click="recordOperation"/>
       </page-header>
+
+      <reject-order-dialog v-model:visible="rejecting" :order="order"/>
+
+      <div v-if="order.status === 'rejected'" class="alert" role="status">
+        <i class="pi pi-ban" aria-hidden="true"></i>
+        <strong>{{ t('manufacturing.orders.rejected-alert', { reason: order.rejectionReason }) }}</strong>
+      </div>
 
       <div v-if="heldOperation" class="alert" role="status">
         <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
@@ -108,6 +121,10 @@ const recordOperation = () => {
             <h2>{{ t('manufacturing.orders.context') }}</h2>
             <p class="label">{{ t('manufacturing.orders.status') }}</p>
             <span class="chip chip-dot" :class="orderToneOf(order.status)">{{ t(`manufacturing.order-status.${order.status}`) }}</span>
+            <template v-if="order.status === 'rejected'">
+              <p class="label">{{ t('manufacturing.orders.rejection-reason') }}</p>
+              <p>{{ order.rejectionReason }}</p>
+            </template>
             <p class="label">{{ t('manufacturing.products.product') }}</p>
             <p>{{ product?.name }} · {{ order.productCode }}</p>
             <p class="label">{{ t('manufacturing.orders.planned-quantity') }}</p>

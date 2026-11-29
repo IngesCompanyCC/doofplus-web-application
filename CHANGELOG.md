@@ -6,6 +6,9 @@ El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/
 
 ## [Unreleased]
 
+### Added
+- Manufacturing: el jefe de producción rechaza una orden planificada con su motivo (US57), desde la lista o el detalle de la orden; el detalle muestra el motivo de una orden rechazada.
+
 ### Removed
 - La Fake API con json-server (`server/`, los scripts `server` y `server:prod` y la dependencia): la Web Application usa solo la DoofPlus Platform.
 

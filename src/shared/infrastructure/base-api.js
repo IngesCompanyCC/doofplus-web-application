@@ -28,7 +28,7 @@ export class BaseApi {
             baseURL: baseUrl,
             headers: { 'Content-Type': 'application/json' }
         });
-        // The JWT of the signed-in user goes as a Bearer token to the DoofPlus Platform, not to the fake API.
+        // Adds the signed-in user's JWT as a Bearer token when using the DoofPlus Platform.
         if (baseUrl === platformApiUrl) this.#http.interceptors.request.use(iamTokenInterceptor);
     }
 

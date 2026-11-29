@@ -7,51 +7,27 @@
 
 Web Application of **DoofPlus**, the platform of IngesCompanyCC for pharmaceutical laboratories: quality documents, deviations and CAPA, batch release with electronic signature, manufacturing against approved master formulas and IoT monitoring of critical equipment.
 
-It follows the course base project (`learning-center`): Vue 3, Vite, PrimeVue, Pinia, vue-i18n (English and Spanish), axios and a fake REST API with json-server. Each bounded context has its own `domain`, `application`, `infrastructure` and `presentation` layers, and the shared base classes (`BaseApi`, `BaseEndpoint`) live in `src/shared`. Until the DoofPlus RESTful API (C#) is deployed, the data comes from the fake API.
+The application integrates with the DoofPlus Platform (ASP.NET Core RESTful API) through axios. It follows a Domain-Driven Design (DDD) organization: each bounded context has its own `domain`, `application`, `infrastructure` and `presentation` layers. Shared API classes (`BaseApi`, `BaseEndpoint`) live in `src/shared`.
 
 ## 🚀 Run locally
 
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) 20 or later and npm.
+- The DoofPlus Platform running locally (`dotnet run` in `IngesCompanyCC/doofplus-platform`), which listens on `http://localhost:5228`.
 
 ### Setup
 
 ```bash
 npm install
-npm run server
-```
-
-In a second terminal:
-
-```bash
 npm run dev
 ```
 
-- `npm run server` starts the fake API at `http://localhost:3000/api/v1`. Its data lives in `server/db.json`, and every change made in the app is saved there.
-- `npm run dev` opens the app at `http://localhost:5173/`.
+`npm run dev` opens the app at `http://localhost:5173/` and calls the platform at `http://localhost:5228/api/v1` (`.env.development`). To use the deployed platform instead, run `npm run build` and `npm run preview`.
 
-To restore the demo data after testing, discard the changes of `server/db.json` (`git checkout -- server/db.json`) and restart `npm run server`.
+## 🔐 Demo access
 
-## 🔐 Test accounts
-
-Every account uses the password `DoofPlus2026!` and the two-factor code `482106`.
-
-| User | Email | Environment |
-|------|-------|-------------|
-| María México · QA Specialist (QA release privilege) | `maria.mexico@andinos.com.pe` | QA/QC |
-| Alberto Valle · Production Supervisor | `alberto.valle@andinos.com.pe` | Production |
-| Carlos Medina · Laboratory Administrator | `carlos.medina@andinos.com.pe` | Administration |
-
-1. Open `/sign-in`, choose the environment and enter the email and password.
-2. Enter the two-factor code `482106`.
-3. The workspace of the environment opens. Signing in to an environment that does not match the role shows the "Access not authorized" state.
-
-Other flows to try:
-
-- **Organization registration:** `/register` (also from "New laboratory?" in the sign-in). The RUC `20512345678` is already registered; any other RUC of 11 digits that starts with 10 or 20 creates the organization, its plant, a pending subscription and an invited administrator.
-- **Batch release:** María signs the release of `B-26038` in *Batch release* by entering her password again. `B-26041` is blocked by its deviation.
-- **Separation of duties:** María cannot approve `SOP-QA-014 v2.4` because she is its author.
+Create an organization in `/register` or ask the team for a demo account.
 
 ## 🧩 Bounded contexts and routes
 
@@ -89,25 +65,17 @@ src/<bounded-context>/
 
 | File | Used by | API |
 |------|---------|-----|
-| `.env.development` | `npm run dev` | `http://localhost:3000/api/v1` (local json-server) |
-| `.env.production` | `npm run build` | `https://ingescompanycc-api.onrender.com/api/v1` (json-server on Render) |
+| `.env.development` | `npm run dev` | `http://localhost:5228/api/v1` (DoofPlus Platform running locally) |
+| `.env.production` | `npm run build` | `https://doofplus-platform-aw.onrender.com/api/v1` (DoofPlus Platform on Render) |
 
 Both files define `VITE_PLATFORM_API_URL`, one `VITE_<COLLECTION>_ENDPOINT_PATH` per collection, `VITE_LANDING_PAGE_URL` (legal links of the footer) and `VITE_PRIME_UI_LICENSE_KEY`. A new collection needs its endpoint path in **both** files.
 
 ## ☁️ Deployment
 
-The Web Application is static and is published on **Firebase Hosting**; the fake API is published on **Render**.
+The Web Application is static and is published on **Firebase Hosting**; it calls the DoofPlus Platform deployed on Render (`IngesCompanyCC/doofplus-platform`).
 
-### 1. Fake API on Render
 
-1. In [Render](https://render.com/), create a **Web Service** from this repository (branch `main`).
-2. Runtime **Node**, build command `npm install`, start command `npm run server:prod`, free plan.
-3. `server:prod` serves `server/db.json` on `0.0.0.0:10000`, the default port of Render.
-4. Check `https://<service>.onrender.com/api/v1/plans`. If the service name is different, update `VITE_PLATFORM_API_URL` in `.env.production`.
-
-> The free plan stops the service after 15 minutes without requests. The first request after that takes about 50 seconds, so open the API once before a demo. Changes made in the published app are lost when the service restarts.
-
-### 2. Web Application on Firebase Hosting
+### 1. Web Application on Firebase Hosting
 
 ```bash
 npm install -g firebase-tools
@@ -124,19 +92,17 @@ firebase deploy --only hosting
 
 `firebase.json` publishes the `dist` folder and rewrites every route to `index.html`, so links such as `/sign-in/qa` work when they are opened directly.
 
-### 3. Landing Page
+### 2. Landing Page
 
-In the Landing Page repository (`IngesCompanyCC-LandingPage`), set `WEB_APP_URL` to the Firebase URL and point the segment buttons to `/sign-in/qa`, `/sign-in/production` and `/register`.
+In the Landing Page repository (`doofplus-website`), set `WEB_APP_URL` to the Firebase URL and point the segment buttons to `/sign-in/qa`, `/sign-in/production` and `/register`.
 
 ## 📜 Scripts
 
 | Script | What it does |
 |--------|--------------|
 | `npm run dev` | Development server with hot reload |
-| `npm run server` | Fake API for development (port 3000) |
 | `npm run build` | Production build in `dist/` with `.env.production` |
 | `npm run preview` | Serves the production build locally |
-| `npm run server:prod` | Fake API for Render (port 10000) |
 
 ## 🛠️ Tech stack and conventions
 
@@ -145,7 +111,7 @@ In the Landing Page repository (`IngesCompanyCC-LandingPage`), set `WEB_APP_URL`
 - **State:** Pinia setup stores, one per bounded context.
 - **i18n:** vue-i18n (English and Spanish); the language is remembered between visits.
 - **HTTP:** axios through `BaseApi` and `BaseEndpoint`.
-- **Mock backend:** json-server 0.17 with the `/api/v1` prefix (`server/routes.json`).
+- **Backend:** DoofPlus Platform (ASP.NET Core 10) under `/api/v1`, with JWT authentication.
 - **Version control:** GitFlow (`feature/<bounded-context>` → `develop` → `release` → `main`) and Conventional Commits.
 
 ## 👥 Team IngesCompanyCC

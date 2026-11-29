@@ -206,6 +206,27 @@ const useManufacturingStore = defineStore('manufacturing', () => {
     }
 
     /**
+     * Rejects a planned production order with its reason (US57). The order keeps its status when the platform
+     * answers with an error (400 without a reason, 404 when it does not exist, 409 when it is no longer planned).
+     * @param {number} orderId - Identifier of the order.
+     * @param {string} reason - Why the order is rejected.
+     * @returns {Promise<string|null>} Null when the order was rejected; otherwise the message of the platform.
+     */
+    function rejectOrder(orderId, reason) {
+        const order = orders.value.find(item => item.id === orderId);
+        if (!order || order.status !== 'planned' || !reason.trim()) return Promise.resolve('');
+        return manufacturingApi.rejectProductionOrder(orderId, reason.trim())
+            .then(response => {
+                Object.assign(order, ProductionOrderAssembler.toEntityFromResource(response.data));
+                return null;
+            })
+            .catch(error => {
+                keepError(error);
+                return error.response?.data?.detail ?? error.response?.data?.title ?? '';
+            });
+    }
+
+    /**
      * Releases a batch whose release was requested, after the QA electronic signature.
      * @param {string} batchCode - Code of the batch.
      * @param {string} [releasedBy] - Name of the QA approver.
@@ -271,6 +292,7 @@ const useManufacturingStore = defineStore('manufacturing', () => {
         validateBatch,
         addBatch,
         recordOperation,
+        rejectOrder,
         releaseBatch,
         addMaterialLot,
         requestInspection

@@ -86,6 +86,16 @@ export class ManufacturingApi extends BaseApi {
     }
 
     /**
+     * Rejects a planned production order with its reason (US57).
+     * @param {number} orderId - Identifier of the order.
+     * @param {string} reason - Why the order is rejected.
+     * @returns {Promise<import('axios').AxiosResponse<Object>>} HTTP response with the rejected order.
+     */
+    rejectProductionOrder(orderId, reason) {
+        return this.http.post(`${productionOrdersEndpointPath}/${orderId}/rejections`, {reason});
+    }
+
+    /**
      * Retrieves the production batches, each one with its incidents, consumptions and events.
      * @returns {Promise<import('axios').AxiosResponse<Array<Object>>>} HTTP response with the batches.
      */
